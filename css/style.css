@@ -332,3 +332,149 @@ dialog .row{
     font-size:1.5rem;
   }
 }
+
+
+/* ===== GIAO DIỆN RIÊNG CHO TRANG ĐÀO VÀNG ===== */
+.gold-page {
+  min-height: 100vh;
+  padding-bottom: 30px;
+  background: #1a120b;
+  color: #fff;
+}.gold-page .top h1 { color: #facc15; }.gold-page .main-nav a {
+  background: #382719;
+  color: #fff;
+  border-color: #8b5a2b;
+}.gold-page .main-nav a.active {
+  background: #a16207;
+  border-color: #f59e0b;
+}.gold-page .game-stage {
+  width: min(800px, 96vw);
+  min-height: calc(100vh - 150px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}.gold-page .game-toolbar {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 2px solid #6b4423;
+  border-radius: 12px;
+  background: #2b1d12;
+}.gold-page .game-buttons { display: flex; gap: 8px; flex-wrap: wrap; }.gold-page .game-buttons button {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #f59e0b;
+  color: #1a120b;
+  font-weight: 700;
+  cursor: pointer;
+}.gold-page .game-buttons button:hover { background: #fbbf24; }.gold-page #gameCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 3px solid #8b5a2b;
+  border-radius: 12px;
+  background: #2c180c;
+  image-rendering: pixelated;
+  box-shadow: 0 12px 30px #0008;
+  touch-action: manipulation;
+}.gold-page #gachaManagerDialog {
+  box-sizing: border-box;
+  width: min(1000px, 96vw);
+  max-width: 96vw;
+  max-height: 90vh;
+  padding: 0;
+  overflow: auto;
+  border: 2px solid #a16207;
+  border-radius: 16px;
+  background: #fff4e0;
+  color: #3b2f4a;
+}.gold-page #gachaManagerDialog::backdrop {
+  background: rgba(0, 0, 0, .78);
+  backdrop-filter: blur(4px);
+}.gold-page .manager-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: #382719;
+  color: white;
+  border-bottom: 2px solid #a16207;
+}.gold-page .manager-header h2 { margin: 0; color: #facc15; font-size: 20px; }.gold-page #closeGachaManager {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: #a16207;
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+}.gold-page .manager-content { padding: 16px; }.gold-page #gachaManagerDialog .side {
+  min-height: 0;
+  padding: 12px;
+  border: 1px solid #f0dcc0;
+  border-radius: 12px;
+  background: white;
+  color: #3b2f4a;
+}.gold-page #gachaManagerDialog .tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}.gold-page #gachaManagerDialog .tabs button { flex: 1 1 auto; }.gold-page #gachaManagerDialog #panel { min-width: 0; }.gold-page #gachaManagerDialog .list { max-height: 45vh; overflow-y: auto; }.gold-page #gachaManagerDialog .list li { flex-wrap: wrap; }.gold-page #gachaManagerDialog .acts { flex-wrap: wrap; }.gold-page #gachaManagerDialog input, .gold-page #gachaManagerDialog select, .gold-page #gachaManagerDialog textarea { max-width: 100%; }.gold-page #dialog {
+  box-sizing: border-box;
+  width: min(380px, 92vw);
+  max-width: 92vw;
+  padding: 18px;
+  border: 3px solid #3b2f4a;
+  border-radius: 16px;
+  background: #fff;
+  color: #3b2f4a;
+}.gold-page #dialog::backdrop { background: rgba(0, 0, 0, .65); }.gold-page #dialog form { display: flex; flex-direction: column; gap: 12px; }.gold-page #dialog .row { justify-content: flex-end; }.gold-page #toasts { z-index: 100; }@media (max-width: 600px) {.gold-page .game-toolbar { align-items: stretch; }.gold-page .game-buttons { width: 100%; }.gold-page .game-buttons button { flex: 1; }.gold-page .manager-content { padding: 8px; }.gold-page #gachaManagerDialog .acts button { font-size: 12px; }
+}.gold-page .gold-result-dialog {
+  width: min(420px, 90vw);
+  padding: 0;
+  border: 3px solid #f59e0b;
+  border-radius: 18px;
+  background: #fff4e0;
+  color: #3b2f4a;
+  text-align: center;
+}.gold-page .gold-result-dialog::backdrop { background: rgba(0, 0, 0, .72); }.gold-page .gold-result-content { padding: 24px 20px; }.gold-page .gold-result-content h2 {
+  margin: 0 0 14px;
+  color: #b45309;
+  font-size: 25px;
+}.gold-page .gold-result-content p {
+  margin: 0 0 20px;
+  font-size: 22px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}.gold-page .gold-result-content button {
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 9px;
+  background: #f59e0b;
+  color: #1a120b;
+  font-weight: 800;
+  cursor: pointer;
+}@media (max-width: 600px) {.gold-page .game-stage { min-height: calc(100vh - 120px); }
+}
+
+
+.gold-page main {
+ width:100%; min-height:calc(100vh - 100px); display:flex; justify-content:center; align-items:center; margin:0 auto;
+}
+.gold-page .game-stage { width:min(800px,96vw); margin-left:auto; margin-right:auto; }
+.gold-page .game-buttons { align-items:center; justify-content:center; }
+.gold-page .inventory-count { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:8px 14px; border:1px solid #a16207; border-radius:8px; background:#422d18; color:#fde68a; font-weight:800; white-space:nowrap; }

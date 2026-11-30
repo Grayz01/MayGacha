@@ -3,409 +3,60 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>Đào vàng</title>
-
+  <meta name="theme-color" content="#1a120b">
+  <title>Đào vàng - MayGacha</title>
   <link rel="stylesheet" href="css/style.css">
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #1a120b;
-      color: #fff;
-      font-family: system-ui, -apple-system, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      gap: 12px;
-    }
-    .hud {
-      width: min(800px, 96vw);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #2b1d12;
-      padding: 10px 18px;
-      border-radius: 10px;
-      border: 2px solid #6b4423;
-      font-weight: 700;
-    }
-    canvas {
-      width: min(800px, 96vw);
-      height: auto;
-      background: #2c180c;
-      border: 3px solid #8b5a2b;
-      border-radius: 12px;
-      image-rendering: pixelated;
-      cursor: pointer;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
-    }
-    .hint {
-      font-size: 14px;
-      color: #e5c99b;
-    }
-    button {
-      background: #f59e0b;
-      color: #1a120b;
-      border: none;
-      padding: 6px 14px;
-      border-radius: 6px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button:hover { background: #fbbf24; }
-  </style>
 </head>
-<body>
-
+<body class="gold-page">
   <header class="top">
-    <h1>Đào vàng</h1>
-
+    <h1>🐾 Săn thú cưng ngẫu nhiên</h1>
     <nav class="main-nav" aria-label="Chuyển hướng chính">
       <a href="index.html">🎲 Máy Gacha</a>
-      <a href="gold.html" class="active">⛏️ Đào vàng</a>
+      <a href="gold.html" class="active">💎 Đào vàng</a>
     </nav>
   </header>
 
-  <main class="layout" style="grid-template-columns: 1fr">
-    <section class="stage">
-  <div class="hud">
-    <div>Điểm: <span id="score">0</span> / <span id="target">500</span></div>
-    <div>Thời gian: <span id="time">60</span>s</div>
-    <button id="restartBtn">Chơi lại</button>
-  </div>
-  <canvas id="gameCanvas" width="800" height="540"></canvas>
-  <div class="hint">Nhấn <b>Phím Xuống</b>, <b>Space</b> hoặc <b>Click chuột</b> để thả móc!</div>
+  <main>
+    <section class="game-stage">
+      <div class="game-toolbar">
+        <div class="game-buttons">
+          <button type="button" id="openGachaManager">📦 Quản lý</button>
+          <div class="inventory-count" id="inventoryCount" role="status" aria-live="polite">
+            Còn trong kho: 0 vật phẩm
+          </div>
+        </div>
+      </div>
 
-  <script>
-    const canvas = document.getElementById("gameCanvas");
-    const ctx = canvas.getContext("2d");
-    const scoreEl = document.getElementById("score");
-    const targetEl = document.getElementById("target");
-    const timeEl = document.getElementById("time");
-    const restartBtn = document.getElementById("restartBtn");
+      <canvas id="gameCanvas" width="800" height="540"
+        aria-label="Trò chơi đào vàng: bắt thú ngẫu nhiên bằng móc; nhấn phím xuống, Space hoặc chạm để thả móc"></canvas>
 
-    // Tải Sprite Sheet character12 (4 cột x 3 hàng = 12 khung hình)
-    const playerImg = new Image();
-    playerImg.src = "character12.png";
-
-    const SPRITE_COLS = 4;
-    const SPRITE_ROWS = 3;
-    const TOTAL_FRAMES = 12;
-
-    const TOP_AREA_HEIGHT = 170;
-    const TARGET_SCORE = 500;
-    const GAME_DURATION = 60;
-
-    let score = 0;
-    let timeLeft = GAME_DURATION;
-    let gameOver = false;
-    let lastTimestamp = 0;
-    let timerAccumulator = 0;
-    let animTimer = 0;
-    let currentFrame = 0;
-
-    // Cấu hình móc câu
-    const hook = {
-      originX: 400,
-      originY: 145,
-      x: 400,
-      y: 145,
-      length: 35,
-      minLength: 35,
-      maxLength: 430,
-      angle: 0,
-      angleSpeed: 1.6,
-      maxAngle: Math.PI * 0.42,
-      dir: 1, // 1: sang phải, -1: sang trái
-      state: "swing", // "swing" | "extend" | "retract"
-      extendSpeed: 460,
-      baseRetractSpeed: 380,
-      caughtItem: null
-    };
-
-    // Danh sách vật phẩm dưới lòng đất
-    let items = [];
-
-    function createItems() {
-      return [
-        { type: "gold", name: "Vàng lớn", x: 140, y: 390, radius: 28, value: 250, weight: 0.35, color: "#ffd700", taken: false },
-        { type: "gold", name: "Vàng vừa", x: 640, y: 320, radius: 18, value: 100, weight: 0.65, color: "#ffca28", taken: false },
-        { type: "gold", name: "Vàng nhỏ", x: 260, y: 260, radius: 12, value: 50, weight: 0.85, color: "#ffe082", taken: false },
-        { type: "diamond", name: "Kim cương", x: 520, y: 440, radius: 13, value: 500, weight: 0.8, color: "#38bdf8", taken: false },
-        { type: "stone", name: "Đá nặng", x: 400, y: 340, radius: 24, value: 20, weight: 0.22, color: "#78716c", taken: false },
-        { type: "stone", name: "Đá nhỏ", x: 180, y: 470, radius: 16, value: 15, weight: 0.45, color: "#9ca3af", taken: false },
-        { type: "gold", name: "Vàng lớn", x: 670, y: 460, radius: 28, value: 250, weight: 0.35, color: "#ffd700", taken: false }
-      ];
-    }
-
-    function resetGame() {
-      score = 0;
-      timeLeft = GAME_DURATION;
-      gameOver = false;
-      timerAccumulator = 0;
-      animTimer = 0;
-      currentFrame = 0;
-      hook.state = "swing";
-      hook.length = hook.minLength;
-      hook.angle = 0;
-      hook.dir = 1;
-      hook.caughtItem = null;
-      items = createItems();
-      scoreEl.textContent = score;
-      targetEl.textContent = TARGET_SCORE;
-      timeEl.textContent = timeLeft;
-    }
-
-    function launchHook() {
-      if (!gameOver && hook.state === "swing") {
-        hook.state = "extend";
-      }
-    }
-
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "ArrowDown" || e.code === "Space") {
-        e.preventDefault();
-        launchHook();
-      }
-    });
-    canvas.addEventListener("pointerdown", launchHook);
-    restartBtn.addEventListener("click", resetGame);
-
-    function updateAnimation(dt) {
-      if (gameOver) return;
-      // Quay nhanh hơn khi thả/kéo dây, chậm hơn khi đang đung đưa chờ
-      const fps = hook.state === "swing" ? 8 : 12;
-      animTimer += dt;
-      const frameDuration = 1 / fps;
-      while (animTimer >= frameDuration) {
-        animTimer -= frameDuration;
-        currentFrame = (currentFrame + 1) % TOTAL_FRAMES;
-      }
-    }
-
-    function update(dt) {
-      if (gameOver) return;
-
-      updateAnimation(dt);
-
-      timerAccumulator += dt;
-      if (timerAccumulator >= 1) {
-        timerAccumulator -= 1;
-        timeLeft = Math.max(0, timeLeft - 1);
-        timeEl.textContent = timeLeft;
-        if (timeLeft === 0) {
-          gameOver = true;
-          return;
-        }
-      }
-
-      if (hook.state === "swing") {
-        hook.angle += hook.angleSpeed * hook.dir * dt;
-        if (hook.angle > hook.maxAngle) {
-          hook.angle = hook.maxAngle;
-          hook.dir = -1;
-        } else if (hook.angle < -hook.maxAngle) {
-          hook.angle = -hook.maxAngle;
-          hook.dir = 1;
-        }
-        hook.x = hook.originX + Math.sin(hook.angle) * hook.length;
-        hook.y = hook.originY + Math.cos(hook.angle) * hook.length;
-      } else if (hook.state === "extend") {
-        hook.length += hook.extendSpeed * dt;
-        hook.x = hook.originX + Math.sin(hook.angle) * hook.length;
-        hook.y = hook.originY + Math.cos(hook.angle) * hook.length;
-
-        // Kiểm tra va chạm với vật phẩm
-        for (const item of items) {
-          if (!item.taken) {
-            const dx = hook.x - item.x;
-            const dy = hook.y - item.y;
-            if (Math.hypot(dx, dy) <= item.radius + 8) {
-              item.taken = true;
-              hook.caughtItem = item;
-              hook.state = "retract";
-              break;
-            }
-          }
-        }
-
-        // Chạm biên hoặc độ dài tối đa thì thu dây
-        if (
-          hook.length >= hook.maxLength ||
-          hook.x < 15 ||
-          hook.x > canvas.width - 15 ||
-          hook.y > canvas.height - 15
-        ) {
-          hook.state = "retract";
-        }
-      } else if (hook.state === "retract") {
-        const speedMultiplier = hook.caughtItem ? hook.caughtItem.weight : 1;
-        hook.length -= hook.baseRetractSpeed * speedMultiplier * dt;
-        hook.x = hook.originX + Math.sin(hook.angle) * hook.length;
-        hook.y = hook.originY + Math.cos(hook.angle) * hook.length;
-
-        if (hook.caughtItem) {
-          hook.caughtItem.x = hook.x;
-          hook.caughtItem.y = hook.y + hook.caughtItem.radius * 0.4;
-        }
-
-        if (hook.length <= hook.minLength) {
-          hook.length = hook.minLength;
-          if (hook.caughtItem) {
-            score += hook.caughtItem.value;
-            scoreEl.textContent = score;
-            hook.caughtItem = null;
-          }
-          hook.state = "swing";
-        }
-      }
-    }
-
-    function drawBackground() {
-      // Nền phía trên (nơi nhân vật đứng)
-      ctx.fillStyle = "#3b2312";
-      ctx.fillRect(0, 0, canvas.width, TOP_AREA_HEIGHT);
-
-      // Đường phân cách mặt đất
-      ctx.fillStyle = "#854d0e";
-      ctx.fillRect(0, TOP_AREA_HEIGHT - 6, canvas.width, 6);
-
-      // Lòng đất phía dưới
-      const earthGrad = ctx.createLinearGradient(0, TOP_AREA_HEIGHT, 0, canvas.height);
-      earthGrad.addColorStop(0, "#4a2c18");
-      earthGrad.addColorStop(1, "#241309");
-      ctx.fillStyle = earthGrad;
-      ctx.fillRect(0, TOP_AREA_HEIGHT, canvas.width, canvas.height - TOP_AREA_HEIGHT);
-    }
-
-    function drawPlayer() {
-      const drawW = 190;
-      const drawH = 128;
-      const px = hook.originX - drawW / 2 - 6;
-      const py = TOP_AREA_HEIGHT - drawH + 14;
-
-      if (playerImg.complete && playerImg.naturalWidth > 0) {
-        const frameW = playerImg.naturalWidth / SPRITE_COLS;
-        const frameH = playerImg.naturalHeight / SPRITE_ROWS;
-        const col = currentFrame % SPRITE_COLS;
-        const row = Math.floor(currentFrame / SPRITE_COLS);
-
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(
-          playerImg,
-          col * frameW,
-          row * frameH,
-          frameW,
-          frameH,
-          px,
-          py,
-          drawW,
-          drawH
-        );
-      } else {
-        ctx.fillStyle = "#f59e0b";
-        ctx.fillRect(px + 40, py + 20, 90, 90);
-      }
-    }
-
-    function drawHook() {
-      // Dây móc
-      ctx.strokeStyle = "#e5e7eb";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(hook.originX, hook.originY);
-      ctx.lineTo(hook.x, hook.y);
-      ctx.stroke();
-
-      // Đầu móc
-      ctx.save();
-      ctx.translate(hook.x, hook.y);
-      ctx.rotate(-hook.angle);
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(0, 6, 7, 0, Math.PI);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function drawItems() {
-      for (const item of items) {
-        if (item.taken && item !== hook.caughtItem) continue;
-
-        ctx.save();
-        ctx.translate(item.x, item.y);
-
-        if (item.type === "diamond") {
-          ctx.fillStyle = item.color;
-          ctx.beginPath();
-          ctx.moveTo(0, -item.radius);
-          ctx.lineTo(item.radius, 0);
-          ctx.lineTo(0, item.radius);
-          ctx.lineTo(-item.radius, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = "#e0f2fe";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-        } else {
-          ctx.fillStyle = item.color;
-          ctx.beginPath();
-          ctx.arc(0, 0, item.radius, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = "rgba(0,0,0,0.35)";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-        }
-
-        ctx.restore();
-      }
-    }
-
-    function drawGameOverOverlay() {
-      if (!gameOver) return;
-      ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      const passed = score >= TARGET_SCORE;
-      ctx.fillStyle = passed ? "#4ade80" : "#f87171";
-      ctx.font = "bold 38px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(passed ? "QUA MÀN!" : "HẾT GIỜ!", canvas.width / 2, canvas.height / 2 - 20);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "22px system-ui, sans-serif";
-      ctx.fillText(
-        `Tổng điểm của bạn: ${score} / ${TARGET_SCORE}`,
-        canvas.width / 2,
-        canvas.height / 2 + 25
-      );
-    }
-
-    function gameLoop(timestamp) {
-      if (!lastTimestamp) lastTimestamp = timestamp;
-      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
-      lastTimestamp = timestamp;
-
-      update(dt);
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      drawBackground();
-      drawItems();
-      drawHook();
-      drawPlayer();
-      drawGameOverOverlay();
-
-      requestAnimationFrame(gameLoop);
-    }
-
-    resetGame();
-    requestAnimationFrame(gameLoop);
-  </script>
     </section>
   </main>
 
+  <!-- Modal quản lý sử dụng nguyên panelsUI.js của Máy Gacha -->
+  <dialog id="gachaManagerDialog" aria-labelledby="managerTitle">
+    <div class="manager-header">
+      <h2 id="managerTitle">📦 Quản lý dữ liệu</h2>
+      <button type="button" id="closeGachaManager" aria-label="Đóng">×</button>
+    </div>
+    <div class="manager-content">
+      <aside class="side">
+        <nav class="tabs" id="tabs" aria-label="Các mục quản lý Gacha">
+          <button type="button" data-a="tab" data-id="categories">Danh mục</button>
+          <button type="button" data-a="tab" data-id="items">Vật phẩm</button>
+          <button type="button" data-a="tab" data-id="history">Lịch sử</button>
+          <button type="button" data-a="tab" data-id="settings">Cài đặt</button>
+        </nav>
+        <div id="panel"></div>
+      </aside>
+    </div>
+  </dialog>
+
+  <!-- ID dialog này được modalUI.js dùng cho promptBox / confirmBox. Không đổi ID. -->
+  <dialog id="dialog"></dialog>
+  <div id="toasts" aria-live="polite" aria-atomic="true"></div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+
+  <script type="module" src="js/goldMiner.js"></script>
 </body>
 </html>
