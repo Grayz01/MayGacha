@@ -8,24 +8,43 @@
 <link rel="stylesheet" href="css/machine.css">
 </head>
 <body>
-<header class="top"><h1>Máy Gacha</h1></header>
+
+<header class="top">
+  <h1>Máy Gacha</h1>
+
+  <nav class="main-nav" aria-label="Chuyển hướng chính">
+    <a href="index.html" class="active">🎲 Máy Gacha</a>
+    <a href="gold.html">⛏️ Đào vàng</a>
+  </nav>
+</header>
+
 <main class="layout">
   <section class="stage">
     <label class="pick">Danh mục
       <select id="categorySelect"></select>
     </label>
+
     <div class="machine" id="machine" data-state="IDLE">
       <div class="dome" id="dome"></div>
       <div class="body">
         <div class="remaining" id="remaining">—</div>
-        <div class="dial"><button class="lever" id="lever" type="button" aria-label="Kéo cần gạt để quay"></button></div>
+        <div class="dial">
+          <button class="lever" id="lever" type="button" aria-label="Kéo cần gạt để quay"></button>
+        </div>
         <div class="outlet" id="outlet">
-          <div class="capsule" id="capsule" hidden><i class="top"></i><i class="bottom"></i></div>
+          <div class="capsule" id="capsule" hidden>
+            <i class="top"></i>
+            <i class="bottom"></i>
+          </div>
         </div>
       </div>
     </div>
-    <div class="result" id="result" aria-live="polite">Kéo cần gạt để quay.</div>
+
+    <div class="result" id="result" aria-live="polite">
+      Kéo cần gạt để quay.
+    </div>
   </section>
+
   <aside class="side">
     <nav class="tabs" id="tabs">
       <button data-a="tab" data-id="categories">Danh mục</button>
@@ -33,12 +52,15 @@
       <button data-a="tab" data-id="history">Lịch sử</button>
       <button data-a="tab" data-id="settings">Cài đặt</button>
     </nav>
+
     <div id="panel"></div>
   </aside>
 </main>
+
 <div id="toasts"></div>
 <dialog id="dialog"></dialog>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
+
 <script type="module" src="js/app.js"></script>
 </body>
 </html>
