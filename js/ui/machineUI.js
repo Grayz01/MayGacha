@@ -27,8 +27,20 @@ const run = (el, frames, ms, opts = {}) => el.animate(frames, { duration: ms, fi
 
 function showResult(res) {
   const r = $('result');
-  r.innerHTML = `Thí sinh may mắn<strong>${esc(res.itemName)}</strong>`;
+  r.innerHTML = `Bạn nhận được<strong>${esc(res.itemName)}</strong>`;
   void r.offsetWidth; r.classList.add('show');
+}
+
+// Các quả cầu nhảy lộn xộn khắp lồng khi máy quay, rồi về chỗ cũ.
+function jumbleBalls(ms) {
+  const dome = $('dome'), w = dome.clientWidth, h = dome.clientHeight;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  return [...dome.querySelectorAll('.ball')].map(ball => {
+    const frames = [{ transform: 'none' }];
+    for (let k = 0; k < 9; k++) frames.push({ transform: `translate(${rnd(20, w - 74) - ball.offsetLeft}px,${rnd(50, h - 54) - ball.offsetTop}px) rotate(${rnd(-360, 360)}deg)` });
+    frames.push({ transform: 'none' });
+    return run(ball, frames, ms);
+  });
 }
 
 // Chỉ trình diễn kết quả đã có sẵn; không quyết định gì.
@@ -42,7 +54,7 @@ export async function play(res, { animation, speed, sound }, onReveal) {
   await Promise.all([
     run($('lever'), [{ transform: 'rotate(0)' }, { transform: 'rotate(75deg)' }, { transform: 'rotate(0)' }], d(600)),
     run(machine, [{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], d(900), { iterations: 2 }),
-    run($('dome'), [{ transform: 'scale(1)' }, { transform: 'scale(1.03,.97)' }, { transform: 'scale(1)' }], d(450), { iterations: 2 }),
+    ...jumbleBalls(d(1800)),
   ]);
   cap.hidden = false;
   if (sound) beep(520, 0.15);
@@ -79,7 +91,7 @@ async function showBigCapsule(speed) {
 function showCard(res, sound) {
   const o = overlayEl();
   o.hidden = false;
-  o.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="Kết quả"><h2>🎉 Chúc mừng!</h2><p>Thí sinh may mắn</p><strong>${esc(res.itemName)}</strong><button type="button" class="primary" data-close>Đóng</button></div>`;
+  o.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="Kết quả"><h2>🎉 Chúc mừng!</h2><p>Bạn nhận được</p><strong>${esc(res.itemName)}</strong><button type="button" class="primary" data-close>Đóng</button></div>`;
   showResult(res);
   if (sound) beep(880, 0.25);
   const btn = o.querySelector('[data-close]');
