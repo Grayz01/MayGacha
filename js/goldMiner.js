@@ -44,10 +44,12 @@ managerDialog.addEventListener('click', event => {
 const playerImg = new Image();
 playerImg.src = 'character12.png';
 
-// 16 thú cưng được tách riêng từ ảnh sprite người dùng cung cấp.
+// 16 thú cưng được tách riêng từ ảnh sprite.
 const animalImages = Array.from({ length: 16 }, (_, index) => {
   const image = new Image();
-  image.src = `../assets/animals/animal-${String(index + 1).padStart(2, '0')}.png`;
+
+  image.src = `assets/animals/animal-${String(index + 1).padStart(2, '0')}.png`;
+
   return image;
 });
 
